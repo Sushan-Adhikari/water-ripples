@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the water works</title>
+<meta name="description" content="Rings, reflections, interference and lenses, all from one short rule. With small tanks to try, the math and the limits.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="how.css">
+</head>
+<body>
+<header><h1>Every wave here follows one short rule</h1><p>Nobody told the water to make rings, to bounce or to cancel out. It only knows how to follow its neighbours. <a href="./">Back to the tank</a></p></header>
+<main>
+<section>
+  <h2>Follow your neighbours</h2>
+  <div class="text"><p>Think of the water as a row of columns that can only go up and down. Each one does two things. It keeps moving the way it was moving, and it is pulled towards the columns beside it.</p>
+  <p>Push one down and press <b>One step</b> a few times. The dent splits, and two waves run away from it.</p>
+  <p class="acts"><button id="one">One step</button><button id="run" aria-pressed="false">Run</button><button id="again">New dent</button></p><p id="row-says" role="status"></p></div>
+  <svg id="row" class="wide" viewBox="0 60 700 180" role="img" aria-label="A row of water columns"></svg>
+</section>
+
+<section class="side">
+  <div class="text"><h2>From physics to code</h2>
+  <p>Physicists write the same thing as the wave equation. On the left is how the speed of a height <i>h</i> changes, on the right how much its surroundings curve, and <i>c</i> is the speed of the waves:</p>
+  <math display="block"><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>h</mi></mrow><mrow><mo>∂</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><mrow><mo>(</mo><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>h</mi></mrow><mrow><mo>∂</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>h</mi></mrow><mrow><mo>∂</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow></math>
+  <p>A computer cannot store a smooth surface, so it keeps a grid of heights and moves in small steps of time. The curve becomes “neighbours minus me”:</p>
+  <pre>next = now + (now − before) × keep
+     + c² × sum of (neighbour − now)</pre>
+  <p>The tank has about 75,000 cells and takes 180 steps a second. That is more than 13 million times this line in every second.</p></div>
+  <svg viewBox="0 0 300 300" role="img" aria-label="A cell and its four neighbours, which pull on it"><g class="tiles"><rect x="108" y="108" width="84" height="84" class="me"/><rect x="108" y="16" width="84" height="84"/><rect x="108" y="200" width="84" height="84"/><rect x="16" y="108" width="84" height="84"/><rect x="200" y="108" width="84" height="84"/></g><path d="M150 82V122M150 218V178M82 150H122M218 150H178"/><g class="tips"><path d="M143 114l7 9l7-9M143 186l7-9l7 9M114 143l9 7l-9 7M186 143l-9 7l9 7"/></g><text x="150" y="155">now</text><text x="150" y="48">above</text><text x="150" y="258">below</text><text x="50" y="136">left</text><text x="250" y="136">right</text></svg>
+</section>
+
+<section class="side">
+  <div class="text"><h2>The speed limit</h2>
+  <p>In one step a cell only hears from the cells next to it. If a wave had to travel further than that, the numbers would explode. The first pattern to explode is the finest one, where the cells go up and down like a chessboard. There every neighbour has the opposite height, so the pull is −8<i>c</i>²<i>h</i>, and the rule becomes</p>
+  <math display="block"><msub><mi>h</mi><mtext>next</mtext></msub><mo>=</mo><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>8</mn><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mi>h</mi><mo>−</mo><msub><mi>h</mi><mtext>before</mtext></msub></math>
+  <p>This stays small only as long as the number in the brackets is not below −2, and that gives the limit:</p>
+  <math display="block"><mi>c</mi><mo>≤</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mo>≈</mo><mn>0.707</mn><mspace width="0.4em"/><mtext>cells per step</mtext></math></div>
+  <div><svg id="blow" viewBox="0 0 420 260" role="img" aria-label="Height of the chessboard pattern over 40 steps"></svg><label for="c">Speed <output id="c-out"></output></label><input id="c" type="range" min="0.6" max="0.75" step="0.005" value="0.7"><p id="c-says" role="status"></p></div>
+</section>
+
+<section class="side">
+  <div class="text"><h2>Crest meets crest, crest meets dip</h2>
+  <p>Heights simply add up. At a place where the way from one wave maker is half a wave longer than from the other, a crest always arrives together with a dip, and the water stays calm:</p>
+  <math display="block"><msub><mi>d</mi><mn>1</mn></msub><mo>−</mo><msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mi>λ</mi></math>
+  <p>The length of a wave, λ, is its speed times the time of one bob, 0.6 × 22 = 13.2 cells. Move the wave makers apart, and more calm lines fit between them.</p>
+  <label for="gap">Distance <output id="gap-out"></output></label><input id="gap" type="range" min="6" max="60" step="2" value="30"><p id="gap-says" role="status"></p></div>
+  <canvas id="pair" class="tank" aria-label="Two wave makers in a small tank"></canvas>
+</section>
+
+<section class="side">
+  <div class="text"><h2>Why a bowl makes straight waves</h2>
+  <p>A wall does not pull, so a wave has to turn back. If the wall is a parabola, the way from its focus to the wall and on to any upright line is the same length everywhere. All parts of the ring arrive together, and so they form a straight wave.</p>
+  <math display="block"><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><mi>f</mi><mi>x</mi></math>
+  <p>Torches and dish antennas have this shape. In a dish it works in the other direction, and collects a weak signal in one point.</p></div>
+  <canvas id="mirror" class="tank" aria-label="A wave maker in the focus of a curved wall"></canvas>
+</section>
+
+<section class="side">
+  <div class="text"><h2>Shallow water is a lens</h2>
+  <p>Waves are slower where water is shallow. The part of a wave that is over the sand falls behind, and the whole wave turns. With depth <i>d</i> and gravity <i>g</i>:</p>
+  <math display="block"><mi>c</mi><mo>=</mo><msqrt><mrow><mi>g</mi><mi>d</mi></mrow></msqrt></math>
+  <p>Here the sand has 0.4 of the depth, so waves run at 63% of their speed. That is about how much slower light is in glass. Behind the round patch the waves meet, as behind a glass ball. It is also why waves at a beach nearly always arrive with their front towards you.</p></div>
+  <canvas id="lens" class="tank" aria-label="Straight waves pass a shallow patch and meet behind it"></canvas>
+</section>
+
+<section class="side">
+  <div class="text"><h2>Where the light comes from</h2>
+  <p>You never see the heights themselves, only what they do to the light. Light bends when it enters water, so a slope lets you see a different piece of the floor. The page moves the view by 26 times the slope:</p>
+  <math display="block"><mtext>seen</mtext><mo>=</mo><mtext>here</mtext><mo>+</mo><mn>26</mn><mspace width="0.2em"/><mo>∇</mo><mi>h</mi></math>
+  <p>A crest also works like a small lens and gathers the sun on the floor, and a dip spreads it. That is the net of bright lines in a pool. It depends on how much the surface curves:</p>
+  <math display="block"><mtext>light</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mn>1.5</mn><mspace width="0.2em"/><msup><mo>∇</mo><mn>2</mn></msup><mi>h</mi></math>
+  <p>Both are shortcuts and not real optics, but the eye accepts them.</p></div>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Rays of light gather under a crest and spread under a dip"><path class="deep" d="M0 92C60 92 65 60 110 60S160 92 210 92S260 128 310 128S360 92 420 92V270H0Z"/><g class="rays"><path d="M60 0V80L95 270M85 0V65L103 270M110 0V60V270M135 0V65L117 270M160 0V80L125 270"/><path d="M260 0V108L225 270M285 0V124L268 270M310 0V128V270M335 0V124L352 270M360 0V108L395 270"/></g><path class="floor" d="M0 270H420"/><path class="glow" d="M90 270H130"/><text x="110" y="292">bright</text><text x="310" y="292">dim</text></svg>
+</section>
+
+<section>
+  <h2>One picture, 60 times a second</h2>
+  <ol class="lanes"><li><b>Touch</b>makes a dent, a wall or a wave maker</li><li><b>Three steps</b>of the rule, for every cell</li><li><b>Graphics card</b>gets the heights as a picture</li><li><b>Shader</b>works out the light for every point of the screen</li></ol>
+  <div class="text"><p>In February 2025, Ankit Nepal and I handed this in as a project for computer graphics. That version went through 40,000 cells in a Python loop and drew each one as a point. The equation has stayed the same.</p></div>
+</section>
+
+<section class="side top">
+  <div class="text"><h2>How I know it is right</h2><p>Tests compare the water with what physics says. A ring travels at the set speed, within 4%. No water appears or disappears. A drop stays round, walls let nothing through, two wave makers cancel where they should, and at 0.4 of the depth, waves run at √0.4 of the speed.</p></div>
+  <div class="text"><h2>What real water does better</h2><p>In deep water, long waves are faster than short ones. That is why a stone makes a whole train of rings. Real waves also break, splash and carry things along. Here all waves have the same speed and nothing flows.</p><p>Next I would move the rule to the graphics card, which could handle millions of cells, and let you draw the shallow places yourself.</p></div>
+</section>
+</main>
+<footer><p>Sushan Adhikari and Ankit Nepal. <a href="https://github.com/Sushan-Adhikari/water-ripples">Code and tests</a></p></footer>
+<script type="module" src="how.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ export class Water {
     const n = this.row * (height + 2);
     this.now = new Float32Array(n); this.before = new Float32Array(n); this.next = new Float32Array(n);
     this.open = new Float32Array(n); // 1 for water, 0 for wall
+    this.depth = new Float32Array(n).fill(1); // 1 is deep. Waves travel sqrt(depth) times as fast
     this.keep = new Float32Array(n); // how much of its movement a cell keeps each step
     this.speed = 0.6; this.loss = 0.004; this.bounce = true;
     this.sources = []; this.steps = 0;
@@ -45,13 +46,22 @@ export class Water {
     }
   }
 
+  /** Makes a round place shallow. The depth changes over a few cells, like a bank of sand. */
+  shallow(x, y, radius, depth) {
+    for (let b = 0; b < this.height; b++) for (let a = 0; a < this.width; a++) {
+      const t = Math.max(0, Math.min(1, (radius - Math.hypot(a - x, b - y)) / 4 + 0.5)), k = this.at(a, b);
+      this.depth[k] = Math.min(this.depth[k], 1 - (1 - depth) * t * t * (3 - 2 * t));
+    }
+  }
+
   /** One step. A cell is pulled towards its neighbours; walls and closed edges do not pull, so waves bounce off them.
       speed is in cells per step. Above 0.707 this method blows up, whatever the grid. */
   step() {
-    const { now, before, next, open, keep, row } = this, k = Math.min(this.speed, 0.7) ** 2;
+    const { now, before, next, open, keep, depth, row } = this, k = Math.min(this.speed, 0.7) ** 2;
     for (let y = 0; y < this.height; y++) for (let c = this.at(0, y), end = c + this.width; c < end; c++) {
       if (!open[c]) continue;
-      const h = now[c], pull = open[c - 1] * (now[c - 1] - h) + open[c + 1] * (now[c + 1] - h) + open[c - row] * (now[c - row] - h) + open[c + row] * (now[c + row] - h);
+      const h = now[c], d = depth[c]; // between two cells the depth is their average, so what one gains the other loses
+      const pull = 0.5 * (open[c - 1] * (d + depth[c - 1]) * (now[c - 1] - h) + open[c + 1] * (d + depth[c + 1]) * (now[c + 1] - h) + open[c - row] * (d + depth[c - row]) * (now[c - row] - h) + open[c + row] * (d + depth[c + row]) * (now[c + row] - h));
       next[c] = h + (h - before[c]) * keep[c] + k * pull;
     }
     this.steps++;
@@ -79,6 +89,11 @@ export const SCENES = {
     const x = Math.round(w.width * 0.36), gap = Math.round(w.height * 0.11), slit = Math.max(3, Math.round(w.height * 0.018));
     for (let y = 0; y < w.height; y++) if (![-1, 1].some(s => Math.abs(y - w.height / 2 - s * gap) <= slit)) for (let i = 0; i < 4; i++) w.wall(x + i, y, 0.5);
     w.source(Array.from({ length: w.height }, (_, y) => [Math.round(w.width * 0.17), y]), 20, 0.2);
+  },
+  shallow(w) {
+    w.bounce = false;
+    w.shallow(w.width * 0.42, w.height / 2, w.height * 0.26, 0.4);
+    w.source(Array.from({ length: w.height }, (_, y) => [Math.round(w.width * 0.12), y]), 26, 0.16);
   },
   mirror(w) {
     w.bounce = false;

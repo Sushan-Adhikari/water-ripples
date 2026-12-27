@@ -1,0 +1,23 @@
+/* The edge of the pool: white tiles on the tiled floor of the tank. */
+:root{--deep:#07414f;--water:#2aa7b8;--light:#d5f1f3;--sand:#f3e6b8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--deep);font:400 1.08rem/1.55 'Instrument Sans',system-ui,sans-serif;background:linear-gradient(#7fd6de 3px,transparent 3px) 0 0/72px 72px,linear-gradient(90deg,#7fd6de 3px,transparent 3px) 0 0/72px 72px,#2fb4c2}
+header,main,footer{width:min(1150px,100% - 1.5rem);margin:auto}
+header{padding:3.5rem 0 2.5rem;color:#fff}h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1.02;letter-spacing:-.03em;font-weight:600;margin:0 0 1.2rem;max-width:13ch;text-shadow:0 2px 14px rgb(0 60 75/.45)}
+header p,footer p{background:#fff;color:var(--deep);border-radius:1.25rem;padding:.9rem 1.2rem;margin:0;width:fit-content;max-width:min(100%,38rem)}
+section{background:#fff;border-radius:1.8rem;padding:clamp(1.3rem,4vw,2.8rem);margin-bottom:1.5rem;box-shadow:0 4px 0 rgb(7 65 79/.3)}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:0 0 .8rem}p{margin:0 0 1rem}.text{max-width:62ch}.text>:last-child{margin-bottom:0}b{font-weight:600}a{color:#08748a}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem clamp(1.5rem,5vw,4rem);align-items:center}.side>*{min-width:0}.top{align-items:start}
+math{font-size:1.4rem;width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.6rem 0 1.1rem}
+pre{background:var(--light);border-radius:1rem;padding:1rem 1.2rem;margin:0 0 1rem;overflow-x:auto;font-size:.98rem;line-height:1.6}
+.tank{display:block;width:100%;aspect-ratio:4/3;border-radius:1.2rem;background:var(--water);touch-action:pan-y;cursor:crosshair}
+svg{display:block;width:100%}.side>svg{max-width:30rem;margin:auto}svg text{font-size:16px;font-weight:500;fill:var(--deep);text-anchor:middle}svg path{fill:none;stroke:var(--deep);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tiles rect{fill:var(--light);rx:8px}.tiles .me{fill:var(--water)}.wide{margin-top:1.2rem}.wide rect{fill:#8fdbe2}.wide .push{fill:var(--water)}
+#blow .safe{stroke:#0b8fa6}#blow .bad{stroke:#c2410c}#blow .axis{stroke-width:1.5;opacity:.4}
+.deep{fill:#aee5ea!important;stroke:none!important}.rays path{stroke:#e0a100;stroke-width:2}.floor{stroke-width:5!important}.glow{stroke:#ffd23f!important;stroke-width:9!important}
+button{font:inherit;font-weight:600;color:var(--deep);background:var(--light);border:0;border-radius:1.2rem;padding:.55rem 1.1rem;cursor:pointer}button:hover{background:#b9e6ea}button[aria-pressed=true]{background:var(--deep);color:#fff}.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+label{display:block;font-weight:600}input[type=range]{width:100%;accent-color:#0b8fa6;height:2rem;margin:0 0 .4rem}:focus-visible{outline:3px solid #0b8fa6;outline-offset:2px}
+.lanes{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-radius:1.2rem;overflow:hidden;background:var(--water)}
+.lanes li{padding:1.1rem 1.3rem 1.3rem;color:#fff;background:#0b6f82}.lanes li+li{border-left:6px dotted #fff}.lanes b{display:block;font-size:1.2rem}
+footer{padding:.5rem 0 3rem}
+@media(max-width:820px){.side{grid-template-columns:minmax(0,1fr)}.lanes{grid-template-columns:minmax(0,1fr)}.lanes li+li{border-left:0;border-top:6px dotted #fff}math{font-size:1.2rem}pre{font-size:.8rem;padding:.9rem}header{padding:2.2rem 0 1.6rem}}

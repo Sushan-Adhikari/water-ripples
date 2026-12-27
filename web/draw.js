@@ -16,6 +16,7 @@ float height(vec2 g) {
   for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) sum += wx[i] * wy[j] * one(c + ivec2(i - 1, j - 1));
   return sum;
 }
+float bank(vec2 g) { return texture(walls, g / grid).g; }
 float solid(vec2 g) { return texture(walls, g / grid).r; }
 float noise(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -34,7 +35,8 @@ void main() {
   vec2 seen = g + slope * 26.;
   float a = 2.5, curve = height(seen - vec2(a, 0)) + height(seen + vec2(a, 0)) + height(seen - vec2(0, a)) + height(seen + vec2(0, a)) - 4. * height(seen);
   float light = clamp(1. - curve * 1.5, .45, 2.1);
-  vec3 c = floorColor(seen) * light;
+  vec3 floorTile = floorColor(seen), sand = vec3(.93, .86, .66) - .05 * noise(floor(seen * 2.));
+  vec3 c = mix(floorTile, sand, smoothstep(.1, .5, bank(seen)) * .72) * light;
   c = mix(c, vec3(.03, .42, .52), clamp(.16 - h * .22, 0., .45));
   vec3 n = normalize(vec3(-slope * 3.2, 1.));
   c += vec3(1., .98, .9) * pow(max(dot(n, normalize(vec3(-.45, -.6, .75))), 0.), 60.) * .55 * smoothstep(.004, .05, length(slope));
@@ -74,9 +76,10 @@ export function drawer(canvas) {
     gl.pixelStorei(gl.UNPACK_ROW_LENGTH, row); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 1); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 1);
     gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, width, height, 0, gl.RED, gl.FLOAT, water.now);
     if (water.changed !== false) {
-      const bytes = Uint8Array.from(water.open, x => (x ? 0 : 255));
+      const bytes = new Uint8Array(water.open.length * 2); // two numbers for each cell: wall, and how shallow it is
+      water.open.forEach((x, i) => { bytes[2 * i] = x ? 0 : 255; bytes[2 * i + 1] = 255 * (1 - water.depth[i]); });
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, width, height, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+      gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, width, height, 0, gl.RG, gl.UNSIGNED_BYTE, bytes);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       water.changed = false;
     }

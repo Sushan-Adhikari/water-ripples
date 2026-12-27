@@ -52,3 +52,25 @@ test('two sources cancel where one is half a wave further away', () => {
 test('every scene runs without blowing up', () => {
   for (const name in SCENES) { const t = new Water(320, 200); SCENES[name](t); t.settle(); t.drop(200, 60, 5, 1); run(t, 1500); assert.ok(most(t) < 5, name); }
 });
+
+test('waves are slower over a shallow place, by the square root of the depth', () => {
+  // two channels, one deep and one shallow: when does the same push arrive at the far end?
+  const arrival = (depth) => {
+    const w = new Water(300, 3); w.depth.fill(depth); w.loss = 0; w.settle();
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 8; x++) { const k = w.at(x, y); w.now[k] = w.before[k] = 0.5 * (1 + Math.cos(Math.PI * x / 8)); }
+    let top = 0, when = 0;
+    for (let i = 0; i < 700; i++) { w.step(); const h = w.now[w.at(200, 1)]; if (h > top) { top = h; when = i; } if (i > 200 / (w.speed * Math.sqrt(depth)) + 60) break; }
+    return when;
+  };
+  assert.ok(Math.abs(arrival(0.4) / arrival(1) - 1 / Math.sqrt(0.4)) < 0.05);
+});
+test('a shallow patch gathers the waves behind it, and still loses no water', () => {
+  const w = new Water(360, 210); SCENES.shallow(w); w.settle();
+  const high = (x, y) => { let top = 0; for (let i = 0; i < 60; i++) { w.step(); top = Math.max(top, Math.abs(w.now[w.at(x, y)])); } return top; };
+  for (let i = 0; i < 900; i++) w.step();
+  assert.ok(high(230, 105) > 1.8 * high(230, 35), 'behind the patch the waves are higher than beside it');
+  const still = new Water(80, 60); still.shallow(40, 30, 15, 0.4); still.loss = 0; still.settle(); still.drop(30, 30, 6, 1);
+  const sum = () => still.now.reduce((a, b) => a + b, 0), start = sum();
+  for (let i = 0; i < 400; i++) still.step();
+  assert.ok(Math.abs(sum() - start) < 0.02 * Math.abs(start));
+});

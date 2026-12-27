@@ -6,6 +6,7 @@ const CELLS = 75000, STEPS = 3; // cells in the grid, and steps of the simulatio
 const ABOUT = {
   sources: 'Where two crests meet the water rises twice as high. Where a crest meets a dip they cancel, which leaves calm lines between the wave makers.',
   slits: 'Straight waves pass through two gaps, and each gap becomes a new source of rings. Behind the wall they add up and cancel. Light does the same.',
+  shallow: 'Waves are slower where the water is shallow. The middle of each wave falls behind, so it bends and gathers in one bright place. A glass lens does this with light.',
   mirror: 'The wall is a parabola and the wave maker is at its focus. Rings that hit the wall leave it as straight waves, as in a torch or a dish antenna.',
 };
 let water, scene = 'pond', raining = false, paused = false;
